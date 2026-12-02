@@ -41,6 +41,23 @@ class MainActivity : Activity() {
 
         findViewById<Button>(R.id.openFile).setOnClickListener { pickFile() }
         findViewById<Button>(R.id.grant).setOnClickListener { requestAccess() }
+        val replaceValue = findViewById<TextView>(R.id.replaceValue)
+        replaceValue.text = Prefs.replaceLabel(this, Prefs.replaceMode(this))
+        findViewById<View>(R.id.replaceRow).setOnClickListener {
+            val modes = intArrayOf(Prefs.REPLACE_OFF, Prefs.REPLACE_ON_CONFLICT, Prefs.REPLACE_ALWAYS)
+            AlertDialog.Builder(this)
+                .setTitle(R.string.replace_title)
+                .setSingleChoiceItems(
+                    modes.map { Prefs.replaceLabel(this, it) }.toTypedArray(),
+                    modes.indexOf(Prefs.replaceMode(this)),
+                ) { dialog, which ->
+                    Prefs.setReplaceMode(this, modes[which])
+                    replaceValue.text = Prefs.replaceLabel(this, modes[which])
+                    dialog.dismiss()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
 
         val list = findViewById<ListView>(R.id.list)
         list.adapter = adapter

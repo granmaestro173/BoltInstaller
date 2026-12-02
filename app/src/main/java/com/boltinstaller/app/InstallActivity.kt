@@ -35,6 +35,7 @@ class InstallActivity : Activity(), InstallEvents.Listener {
     private var busy = false
     private var pendingInstall = false
     private var obbPermissionAsked = false
+    private var autoReplaceTried = false
 
     private lateinit var loading: View
     private lateinit var content: View
@@ -44,6 +45,7 @@ class InstallActivity : Activity(), InstallEvents.Listener {
     private lateinit var version: TextView
     private lateinit var state: TextView
     private lateinit var meta: TextView
+    private lateinit var replaceBox: CheckBox
     private lateinit var splitsTitle: TextView
     private lateinit var splits: LinearLayout
     private lateinit var progress: ProgressBar
@@ -63,6 +65,7 @@ class InstallActivity : Activity(), InstallEvents.Listener {
         version = findViewById(R.id.version)
         state = findViewById(R.id.state)
         meta = findViewById(R.id.meta)
+        replaceBox = findViewById(R.id.replaceBox)
         splitsTitle = findViewById(R.id.splitsTitle)
         splits = findViewById(R.id.splits)
         progress = findViewById(R.id.progress)
@@ -119,6 +122,10 @@ class InstallActivity : Activity(), InstallEvents.Listener {
             else -> getString(R.string.state_downgrade, installed.first ?: installed.second.toString())
         }
 
+        val canReplace = installed != null && src.packageName != packageName
+        replaceBox.visibility = if (canReplace) View.VISIBLE else View.GONE
+        replaceBox.isChecked = canReplace && Prefs.replaceMode(this) == Prefs.REPLACE_ALWAYS
+
         if (src.isBundle) {
             splitsTitle.visibility = View.VISIBLE
             splits.removeAllViews()
@@ -167,8 +174,17 @@ class InstallActivity : Activity(), InstallEvents.Listener {
             return
         }
 
+        val target = src.packageName
+        if (replaceBox.visibility == View.VISIBLE && replaceBox.isChecked && target != null &&
+            PackageSource.installedVersion(packageManager, target) != null
+        ) {
+            beginUninstall(target)
+            return
+        }
+
         val parts = src.parts.filter { it.selected || it.kind == SplitKind.BASE }
         busy = true
+        replaceBox.isEnabled = false
         primary.isEnabled = false
         secondary.isEnabled = false
         for (i in 0 until splits.childCount) splits.getChildAt(i).isEnabled = false
@@ -224,6 +240,40 @@ class InstallActivity : Activity(), InstallEvents.Listener {
         }
     }
 
+    /** Uninstalls the current version, then installs the new file when Android reports success. */
+    private fun beginUninstall(pkgName: String) {
+        busy = true
+        primary.isEnabled = false
+        secondary.isEnabled = false
+        replaceBox.isEnabled = false
+        for (i in 0 until splits.childCount) splits.getChildAt(i).isEnabled = false
+        result.visibility = View.GONE
+        progress.visibility = View.VISIBLE
+        progress.isIndeterminate = true
+        progressText.visibility = View.VISIBLE
+        progressText.setText(R.string.uninstalling)
+        try {
+            Installer.uninstall(applicationContext, pkgName)
+        } catch (e: Exception) {
+            onFinished(false, getString(R.string.uninstall_failed, e.message ?: ""), null)
+        }
+    }
+
+    override fun onUninstallResult(status: Int, message: String?) {
+        ui.post {
+            if (status == PackageInstaller.STATUS_SUCCESS) {
+                busy = false
+                replaceBox.isChecked = false
+                replaceBox.visibility = View.GONE
+                state.setText(R.string.state_new)
+                startInstall()
+            } else {
+                val why = if (status == PackageInstaller.STATUS_FAILURE_ABORTED) getString(R.string.fail_aborted) else message ?: ""
+                onFinished(false, getString(R.string.uninstall_failed, why), null)
+            }
+        }
+    }
+
     override fun onUserAction(confirm: Intent) {
         ui.post {
             try { startActivity(confirm) } catch (e: Exception) { onFinished(false, e.message ?: "", null) }
@@ -249,7 +299,16 @@ class InstallActivity : Activity(), InstallEvents.Listener {
                     onFinished(true, null, null)
                 }
             } else {
-                onFinished(false, Installer.describeFailure(this, status, message), status)
+                val pkgName = source?.packageName
+                if (status == PackageInstaller.STATUS_FAILURE_CONFLICT && !autoReplaceTried && pkgName != null &&
+                    pkgName != packageName && Prefs.replaceMode(this) != Prefs.REPLACE_OFF &&
+                    PackageSource.installedVersion(packageManager, pkgName) != null
+                ) {
+                    autoReplaceTried = true
+                    beginUninstall(pkgName)
+                } else {
+                    onFinished(false, Installer.describeFailure(this, status, message), status)
+                }
             }
         }
     }
@@ -261,6 +320,7 @@ class InstallActivity : Activity(), InstallEvents.Listener {
         progressText.visibility = View.GONE
         result.visibility = View.VISIBLE
         secondary.isEnabled = true
+        replaceBox.isEnabled = true
         val src = source
         if (success) {
             val secs = (SystemClock.elapsedRealtime() - installStart) / 1000.0

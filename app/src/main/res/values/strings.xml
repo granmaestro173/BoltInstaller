@@ -63,4 +63,13 @@
     <string name="fail_invalid">The package is invalid or damaged. If you unticked parts, try including them.</string>
     <string name="fail_storage">Not enough storage space.</string>
     <string name="fail_generic">Install failed.</string>
+
+    <string name="replace_title">When the app is already installed</string>
+    <string name="replace_off">Just update (normal Android behavior)</string>
+    <string name="replace_conflict">Uninstall first if the signature conflicts</string>
+    <string name="replace_always">Always uninstall first, then install</string>
+    <string name="replace_note">Uninstalling deletes that app\'s data. Android asks you to confirm.</string>
+    <string name="replace_box">Uninstall the current version first (deletes its data)</string>
+    <string name="uninstalling">Uninstalling the current version…</string>
+    <string name="uninstall_failed">Couldn\'t uninstall the current version. %1$s</string>
 </resources>

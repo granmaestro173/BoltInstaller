@@ -110,6 +110,19 @@
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
+                <CheckBox
+                    android:id="@+id/replaceBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:buttonTint="@color/accent"
+                    android:minHeight="44dp"
+                    android:paddingStart="8dp"
+                    android:text="@string/replace_box"
+                    android:textColor="@color/text"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
                 <TextView
                     android:id="@+id/meta"
                     android:layout_width="match_parent"

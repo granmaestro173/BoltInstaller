@@ -18,6 +18,20 @@ import java.util.concurrent.atomic.AtomicLong
 
 object Installer {
     const val EXTRA_SESSION = "com.boltinstaller.app.SESSION"
+    const val EXTRA_OP = "com.boltinstaller.app.OP"
+    const val OP_UNINSTALL = "uninstall"
+    private const val UNINSTALL_REQUEST = -100
+
+    /** Asks Android to uninstall [pkg]; the system shows its own confirmation dialog. */
+    fun uninstall(ctx: Context, pkg: String) {
+        val intent = Intent(ctx, InstallResultReceiver::class.java)
+            .setPackage(ctx.packageName)
+            .putExtra(EXTRA_OP, OP_UNINSTALL)
+        var flags = PendingIntent.FLAG_UPDATE_CURRENT
+        if (Build.VERSION.SDK_INT >= 31) flags = flags or PendingIntent.FLAG_MUTABLE
+        val pending = PendingIntent.getBroadcast(ctx, UNINSTALL_REQUEST, intent, flags)
+        ctx.packageManager.packageInstaller.uninstall(pkg, pending.intentSender)
+    }
     private const val CHUNK = 8L shl 20
 
     /**
@@ -131,6 +145,7 @@ object InstallEvents {
     interface Listener {
         fun onUserAction(confirm: Intent)
         fun onResult(sessionId: Int, status: Int, message: String?)
+        fun onUninstallResult(status: Int, message: String?)
     }
 
     @Volatile
@@ -159,6 +174,10 @@ class InstallResultReceiver : BroadcastReceiver() {
         }
 
         val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
+        if (intent.getStringExtra(Installer.EXTRA_OP) == Installer.OP_UNINSTALL) {
+            listener?.onUninstallResult(status, message)
+            return
+        }
         if (listener != null) {
             listener.onResult(sessionId, status, message)
         } else {
@@ -167,4 +186,26 @@ class InstallResultReceiver : BroadcastReceiver() {
             Toast.makeText(ctx, text, Toast.LENGTH_LONG).show()
         }
     }
+}
+
+object Prefs {
+    const val REPLACE_OFF = 0
+    const val REPLACE_ON_CONFLICT = 1
+    const val REPLACE_ALWAYS = 2
+
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("bolt", Context.MODE_PRIVATE)
+
+    fun replaceMode(ctx: Context): Int = prefs(ctx).getInt("replace_mode", REPLACE_ON_CONFLICT)
+
+    fun setReplaceMode(ctx: Context, mode: Int) {
+        prefs(ctx).edit().putInt("replace_mode", mode).apply()
+    }
+
+    fun replaceLabel(ctx: Context, mode: Int): String = ctx.getString(
+        when (mode) {
+            REPLACE_OFF -> R.string.replace_off
+            REPLACE_ALWAYS -> R.string.replace_always
+            else -> R.string.replace_conflict
+        }
+    )
 }
