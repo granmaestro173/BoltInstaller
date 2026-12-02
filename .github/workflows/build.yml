@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,3 +36,15 @@ jobs:
         with:
           name: BoltInstaller-apk
           path: app/build/outputs/apk/release/*.apk
+      - name: Publish APK to the "apk" branch
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p /tmp/out
+          cp app/build/outputs/apk/release/*.apk /tmp/out/BoltInstaller.apk
+          cd /tmp/out
+          git init -q -b apk
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add BoltInstaller.apk
+          git commit -q -m "APK from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apk
