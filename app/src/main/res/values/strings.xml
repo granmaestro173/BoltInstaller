@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bolt Installer</string>
+    <string name="install_label">Install with Bolt</string>
+    <string name="tagline">APK · XAPK · APKS · APKM</string>
+    <string name="open_file">Open a package file</string>
+    <string name="on_device">On this device</string>
+    <string name="perm_text">Allow file access and Bolt will list every APK, XAPK, APKS and APKM on your phone instantly. Optional: you can always open files manually.</string>
+    <string name="grant">Allow access</string>
+    <string name="empty">No package files found in Download, Documents or Telegram.</string>
+    <string name="scan_need_access">File access not granted</string>
+    <plurals name="scan_result">
+        <item quantity="one">%1$d package · scanned in %2$d ms</item>
+        <item quantity="other">%1$d packages · scanned in %2$d ms</item>
+    </plurals>
+    <string name="file_meta">%1$s · %2$s · %3$s</string>
+    <string name="delete_title">Delete this file?</string>
+    <string name="delete">Delete</string>
+
+    <string name="reading">Reading…</string>
+    <string name="version_fmt">v%1$s (%2$d)</string>
+    <string name="state_new">New install</string>
+    <string name="state_reinstall">Reinstall · same version</string>
+    <string name="state_update">Update · installed %1$s</string>
+    <string name="state_downgrade">Downgrade · installed %1$s (Android may refuse)</string>
+    <string name="parts">Parts to install</string>
+    <string name="split_row">%1$s · %2$s</string>
+    <string name="split_base">Base app</string>
+    <string name="split_feature">Feature: %1$s</string>
+    <string name="split_abi">CPU: %1$s</string>
+    <string name="split_density">Screen: %1$s</string>
+    <string name="split_language">Language: %1$s</string>
+    <string name="meta_splits">%1$d of %2$d parts selected · %3$s to write</string>
+    <string name="meta_obb">Includes %1$d OBB data file(s), copied after install</string>
+    <string name="meta_read">Read in %1$d ms</string>
+
+    <string name="install">Install</string>
+    <string name="cancel">Cancel</string>
+    <string name="retry">Try again</string>
+    <string name="open">Open</string>
+    <string name="done">Done</string>
+    <string name="close">Close</string>
+    <string name="uninstall_existing">Uninstall existing app</string>
+    <string name="progress_fmt">%1$s of %2$s · %3$s/s</string>
+    <string name="waiting_system">Android is finishing the install…</string>
+    <string name="copying_obb">Copying game data…</string>
+    <string name="installed_in">Installed in %1$.1f s</string>
+    <string name="installed_toast">App installed</string>
+    <string name="obb_done">%1$d data file(s) copied</string>
+    <string name="obb_failed">Installed, but the OBB data could not be copied: %1$s</string>
+    <string name="allow_install_toast">Allow Bolt Installer to install apps, then come back.</string>
+
+    <string name="cant_open">Can\'t open this file</string>
+    <string name="err_no_file">No file was provided.</string>
+    <string name="err_read">This doesn\'t look like a valid Android package.\n\n%1$s</string>
+    <string name="err_install">Install failed: %1$s</string>
+    <string name="err_no_apks">No APKs were found inside this file. It may be encrypted or not an Android package.</string>
+
+    <string name="fail_aborted">Install cancelled.</string>
+    <string name="fail_blocked">Blocked by the system (Play Protect, device policy, or a restricted profile).</string>
+    <string name="fail_conflict">Conflicts with the installed app, usually a different signing key. Uninstall the existing app first (its data will be removed).</string>
+    <string name="fail_incompatible">Not compatible with this device. The CPU type or Android version isn\'t supported, or a required part was left out.</string>
+    <string name="fail_invalid">The package is invalid or damaged. If you unticked parts, try including them.</string>
+    <string name="fail_storage">Not enough storage space.</string>
+    <string name="fail_generic">Install failed.</string>
+</resources>
