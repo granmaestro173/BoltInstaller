@@ -137,9 +137,9 @@ class ZipReader(val channel: FileChannel, private val base: Long, private val le
             8 -> {
                 val inflater = Inflater(true)
                 object : InflaterInputStream(RangeInputStream(channel, start, e.compressedSize, pad = true), inflater, 1 shl 16) {
-                    private var closed = false
+                    private var finished = false
                     override fun close() {
-                        if (!closed) { closed = true; super.close(); inflater.end() }
+                        if (!finished) { finished = true; super.close(); inflater.end() }
                     }
                 }
             }
