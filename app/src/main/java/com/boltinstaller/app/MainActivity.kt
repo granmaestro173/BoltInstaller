@@ -20,6 +20,7 @@ import android.widget.BaseAdapter
 import android.widget.Button
 import android.widget.ListView
 import android.widget.TextView
+import android.widget.Toast
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -41,6 +42,7 @@ class MainActivity : Activity() {
 
         findViewById<Button>(R.id.openFile).setOnClickListener { pickFile() }
         findViewById<Button>(R.id.grant).setOnClickListener { requestAccess() }
+        findViewById<Button>(R.id.playProtect).setOnClickListener { openPlayProtectSettings() }
         val replaceValue = findViewById<TextView>(R.id.replaceValue)
         replaceValue.text = Prefs.replaceLabel(this, Prefs.replaceMode(this))
         findViewById<View>(R.id.replaceRow).setOnClickListener {
@@ -96,6 +98,26 @@ class MainActivity : Activity() {
                 status.text = resources.getQuantityString(R.plurals.scan_result, files.size, files.size, ms)
             }
         }
+    }
+
+    /** Opens Play Protect's settings screen (inside Google Play services), with fallbacks. */
+    private fun openPlayProtectSettings() {
+        val candidates = listOf(
+            Intent().setClassName("com.google.android.gms", "com.google.android.gms.security.settings.VerifyAppsSettingsActivity"),
+            Intent("com.google.android.gms.settings.VERIFY_APPS_SETTINGS"),
+        )
+        for (i in candidates) {
+            try {
+                startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                Toast.makeText(this, R.string.play_protect_toast, Toast.LENGTH_LONG).show()
+                return
+            } catch (_: Exception) { }
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.play_protect_title)
+            .setMessage(R.string.play_protect_manual)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun requestAccess() {

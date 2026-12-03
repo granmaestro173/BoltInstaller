@@ -72,4 +72,10 @@
     <string name="replace_box">Uninstall the current version first (deletes its data)</string>
     <string name="uninstalling">Uninstalling the current version…</string>
     <string name="uninstall_failed">Couldn\'t uninstall the current version. %1$s</string>
+
+    <string name="play_protect_title">Installs waiting on Play Protect?</string>
+    <string name="play_protect_text">Turn off \"Improve harmful app detection\". Apps stop being uploaded to Google for analysis, which is the slow part, and the normal on-device scan stays on.</string>
+    <string name="play_protect_button">Open Play Protect settings</string>
+    <string name="play_protect_toast">Turn off \"Improve harmful app detection\"</string>
+    <string name="play_protect_manual">Open the Play Store, tap your profile picture, then Play Protect, then the gear icon. Turn off \"Improve harmful app detection\".</string>
 </resources>
